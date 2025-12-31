@@ -68,7 +68,6 @@ export const FormInput: React.FC<{
   </div>
 );
 
-// Toggle component for switching between boolean states (e.g., fee payment status)
 export const Toggle: React.FC<{ active: boolean; onChange: () => void }> = ({ active, onChange }) => (
   <button 
     onClick={onChange}
@@ -78,64 +77,84 @@ export const Toggle: React.FC<{ active: boolean; onChange: () => void }> = ({ ac
   </button>
 );
 
-export const Keypad: React.FC<{ onComplete: (pin: string) => void }> = ({ onComplete }) => {
+export const Keypad: React.FC<{ onComplete: (pin: string) => void; maxLength?: number }> = ({ onComplete, maxLength = 4 }) => {
   const [pin, setPin] = React.useState('');
 
   const handlePress = React.useCallback((char: string) => {
     setPin(prev => {
-      if (prev.length >= 12) return prev;
+      if (prev.length >= maxLength) return prev;
       const newPin = prev + char;
-      // Immediate check (Updated Admin Password to 756486)
-      if (newPin === '756486') {
-         onComplete(newPin);
+      if (newPin.length === maxLength) {
+         // Tiny delay for visual feedback of the last dot
+         setTimeout(() => {
+           onComplete(newPin);
+           setPin('');
+         }, 150);
       }
       return newPin;
     });
-  }, [onComplete]);
+  }, [onComplete, maxLength]);
 
   const handleClear = React.useCallback(() => setPin(''), []);
   const handleBackspace = React.useCallback(() => setPin(p => p.slice(0, -1)), []);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && pin.length > 0) {
-        onComplete(pin);
-      } else if (e.key === 'Backspace') {
+      if (e.key === 'Backspace') {
         handleBackspace();
       } else if (e.key === 'Escape') {
         handleClear();
-      } else if (e.key.length === 1) {
+      } else if (/^\d$/.test(e.key)) {
         handlePress(e.key);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handlePress, handleBackspace, handleClear, onComplete, pin]);
+  }, [handlePress, handleBackspace, handleClear]);
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="flex gap-2 h-12 items-center">
-        {[...Array(pin.length)].map((_, i) => (
-          <div key={i} className="w-3 h-3 rounded-full bg-slate-800 animate-pulse" />
+    <div className="flex flex-col items-center gap-8">
+      <div className="flex gap-4 h-16 items-center">
+        {[...Array(maxLength)].map((_, i) => (
+          <div 
+            key={i} 
+            className={`w-4 h-4 rounded-full border-2 transition-all duration-200 ${
+              i < pin.length 
+                ? 'bg-slate-800 border-slate-800 scale-125' 
+                : 'bg-white border-slate-200'
+            }`} 
+          />
         ))}
-        {pin.length === 0 && <span className="text-slate-400 italic">Enter Password/PIN</span>}
       </div>
       <div className="grid grid-cols-3 gap-4">
-        {['1','2','3','4','5','6','7','8','9','C','0','⌫'].map((k) => (
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
           <button
-            key={k}
-            onClick={() => {
-              if (k === 'C') handleClear();
-              else if (k === '⌫') handleBackspace();
-              else handlePress(k);
-            }}
-            className="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-xl font-bold text-slate-700 active:bg-slate-200 transition-colors"
+            key={n}
+            onClick={() => handlePress(n.toString())}
+            className="w-16 h-16 rounded-full bg-white shadow-sm border border-slate-100 flex items-center justify-center text-2xl font-black text-slate-700 active:bg-slate-100 active:scale-90 transition-all"
           >
-            {k}
+            {n}
           </button>
         ))}
+        <button
+          onClick={handleClear}
+          className="w-16 h-16 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-sm font-black text-slate-400 active:bg-slate-100 active:scale-90 transition-all uppercase tracking-tighter"
+        >
+          Clear
+        </button>
+        <button
+          onClick={() => handlePress('0')}
+          className="w-16 h-16 rounded-full bg-white shadow-sm border border-slate-100 flex items-center justify-center text-2xl font-black text-slate-700 active:bg-slate-100 active:scale-90 transition-all"
+        >
+          0
+        </button>
+        <button
+          onClick={handleBackspace}
+          className="w-16 h-16 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl text-slate-400 active:bg-slate-100 active:scale-90 transition-all"
+        >
+          ⌫
+        </button>
       </div>
-      <Button onClick={() => onComplete(pin)} variant="primary" className="w-full mt-2">Login</Button>
     </div>
   );
 };

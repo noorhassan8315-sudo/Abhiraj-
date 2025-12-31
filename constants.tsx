@@ -9,8 +9,15 @@ export const COLORS = {
   gray: '#F8FAFC'
 };
 
-export const ACiLogo: React.FC<{ className?: string }> = ({ className = "h-12" }) => (
-  <svg viewBox="0 0 200 80" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+// Added onClick prop to ACiLogo to fix type error in App.tsx
+export const ACiLogo: React.FC<{ className?: string; onClick?: () => void }> = ({ className = "h-12", onClick }) => (
+  <svg 
+    viewBox="0 0 200 80" 
+    className={className} 
+    fill="none" 
+    xmlns="http://www.w3.org/2000/svg"
+    onClick={onClick}
+  >
     {/* Body text ACi */}
     <text x="10" y="60" fontSize="60" fontWeight="bold" fill={COLORS.royalBlue} style={{ fontFamily: 'Inter, sans-serif' }}>AC</text>
     <text x="90" y="60" fontSize="60" fontWeight="bold" fill={COLORS.royalBlue} style={{ fontFamily: 'Inter, sans-serif' }}>i</text>

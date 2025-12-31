@@ -2,6 +2,7 @@
   "name": "ACi - Abhiraj Computer Institute",
   "description": "Professional Web + PWA for institute management with role-based access for students and admins.",
   "requestFramePermissions": [
-    "camera"
+    "camera",
+    "microphone"
   ]
 }
